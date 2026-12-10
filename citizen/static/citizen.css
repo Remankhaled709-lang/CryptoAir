@@ -1,0 +1,438 @@
+
+:root {
+    --background: #201F28;
+    --card: #272A32;
+    --text: #E9E9E9;
+    --pink: #EC3F67;
+    --cyan: #65D1D2;
+    --muted: #A1A1AA;
+    --border: #41414A;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Navigation */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar h2 {
+    font-size: 25px;
+    letter-spacing: -1px;
+}
+
+.navbar h2 span {
+    color: var(--cyan);
+}
+
+.portal-label {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+/* Main layout */
+
+.container {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 0 24px;
+}
+
+.intro {
+    margin-bottom: 35px;
+}
+
+.intro h1 {
+    font-size: 46px;
+    letter-spacing: -2px;
+    margin-bottom: 8px;
+}
+
+.intro p {
+    color: var(--muted);
+}
+
+.intro .tag {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+/* Cards */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Input */
+
+label {
+    display: block;
+    margin-top: 22px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+}
+
+input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px #65D1D220;
+}
+
+/* Buttons */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.primary-button,
+.danger-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.primary-button {
+    background: var(--cyan);
+    color: var(--background);
+    border: none;
+}
+
+.primary-button:hover:not(:disabled) {
+    background: #85E4E5;
+    box-shadow: 0 0 18px #65D1D240;
+    transform: translateY(-2px);
+}
+
+.danger-button {
+    background: transparent;
+    color: var(--pink);
+    border: 1px solid var(--pink);
+}
+
+.danger-button:hover:not(:disabled) {
+    background: var(--pink);
+    color: white;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Key boxes */
+
+.key-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.key-box {
+    background: var(--background);
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+}
+
+.key-box p {
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.key-box h2 {
+    font-size: 23px;
+    font-family: Consolas, monospace;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+#publicKey {
+    color: var(--cyan);
+}
+
+.card .secure-text {
+    color: var(--cyan);
+    margin-top: 16px;
+    font-size: 13px;
+}
+
+.card .group-label {
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.card .hidden-label {
+    color: var(--cyan);
+    margin-top: 12px;
+    letter-spacing: 0;
+}
+
+/* Authentication protocol */
+
+.protocol-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.protocol-box {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.protocol-box span {
+    color: var(--cyan);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.protocol-box p {
+    margin-top: 12px;
+}
+
+.protocol-box h2 {
+    font-size: 18px;
+    font-family: Consolas, monospace;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* View Full Value buttons */
+
+.view-button {
+    display: inline-block;
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid #65D1D250;
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.view-button:hover:not(:disabled) {
+    background: var(--cyan);
+    color: var(--background);
+}
+
+/* Authentication results */
+
+#resultCard {
+    border-left: 4px solid var(--muted);
+    transition: 0.3s;
+}
+
+#resultCard h2 {
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+#resultCard.success {
+    border-color: var(--cyan);
+    background: #65D1D20D;
+}
+
+#resultCard.success h2 {
+    color: var(--cyan);
+}
+
+#resultCard.failed {
+    border-color: var(--pink);
+    background: #EC3F670D;
+}
+
+#resultCard.failed h2 {
+    color: var(--pink);
+}
+
+/* Protocol logs */
+
+#logs {
+    background: var(--background);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 18px;
+    min-height: 120px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-family: Consolas, monospace;
+}
+
+#logs p {
+    color: var(--cyan);
+    font-size: 13px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+#logs .error {
+    color: var(--pink);
+}
+
+/* Full value popup */
+
+#valueModal {
+    position: fixed;
+    margin: auto;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    width: 650px;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow: auto;
+    box-shadow: 0 20px 80px #00000080;
+}
+
+#valueModal::backdrop {
+    background: #000000B0;
+    backdrop-filter: blur(6px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.modal-header h2 {
+    color: var(--cyan);
+    font-size: 22px;
+}
+
+.close-button {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    font-size: 30px;
+    padding: 0 8px;
+}
+
+.close-button:hover {
+    color: var(--pink);
+}
+
+#digitCount {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+#fullValue {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    color: var(--cyan);
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    max-height: 350px;
+    overflow-y: auto;
+    user-select: all;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 24px;
+    letter-spacing: 1px;
+}
+
+/* Mobile compatibility */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        padding: 18px;
+    }
+
+    .navbar h2 {
+        font-size: 20px;
+    }
+
+    .portal-label {
+        font-size: 9px;
+    }
+
+    .intro h1 {
+        font-size: 32px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .protocol-grid,
+    .key-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #valueModal {
+        padding: 20px;
+    }
+}

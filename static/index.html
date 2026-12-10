@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoAir | Smart Airport Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+
+
+  <!-- =========================================================
+       VIEW 0: AUTH SCREEN (FULL-SCREEN CENTERED LOGIN / SIGN UP)
+       ========================================================= -->
+  <section id="viewAuth" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <div class="auth-brand" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:0.8rem">
+          <div class="logo-mark">✈️</div>
+          <div>
+            <div class="brand-name">CRYPTO<span class="accent-aqua">AIR</span></div>
+            <div class="brand-tag">Sign in to manage your flights and portal</div>
+          </div>
+        </div>
+        <button id="btnBackToPortal" class="btn btn-ghost btn-sm" type="button">← Back</button>
+      </div>
+
+      <div id="loginSecurityAlert" class="alert-inline hidden"></div>
+
+      <div class="auth-tabs">
+        <button id="authTabLogin" class="auth-tab active" type="button">Sign In</button>
+        <button id="authTabRegister" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" />
+          <span class="field-error" id="errLoginEmail"></span>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="pw-toggle" data-target="loginPassword">Show</button>
+          </div>
+          <span class="field-error" id="errLoginPassword"></span>
+        </div>
+        <button type="submit" class="btn btn-aqua btn-lg btn-full">Sign In</button>
+      </form>
+
+      <form id="registerForm" class="hidden" novalidate>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="regName">Full Name</label>
+            <input id="regName" type="text" placeholder="e.g., Salma Adel" />
+            <span class="field-error" id="errRegName"></span>
+          </div>
+          <div class="form-group">
+            <label for="regNationality">Nationality</label>
+            <input id="regNationality" type="text" placeholder="e.g., Egyptian" />
+            <span class="field-error" id="errRegNationality"></span>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="regEmail">Email Address</label>
+            <input id="regEmail" type="email" placeholder="you@mail.com" />
+            <span class="field-error" id="errRegEmail"></span>
+          </div>
+          <div class="form-group">
+            <label for="regPassport">Passport Number (Optional)</label>
+            <input id="regPassport" type="text" placeholder="Auto-generated if blank" />
+            <span class="field-error" id="errRegPassport"></span>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <div class="pw-wrap">
+              <input id="regPassword" type="password" placeholder="Min 6 characters" />
+              <button type="button" class="pw-toggle" data-target="regPassword">Show</button>
+            </div>
+            <span class="field-error" id="errRegPassword"></span>
+          </div>
+          <div class="form-group">
+            <label for="regConfirm">Confirm Password</label>
+            <input id="regConfirm" type="password" placeholder="Repeat password" />
+            <span class="field-error" id="errRegConfirm"></span>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-aqua btn-lg btn-full">Create Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APP SHELL: LEFT SIDEBAR + RIGHT CONTENT AREA
+       ========================================================= -->
+  <div id="appShell" class="app-shell">
+
+    <!-- LEFT SIDEBAR (ALL NAVIGATION, EXPANDABLE SUB-PAGES, USER & ALERTS) -->
+    <aside class="app-sidebar">
+      <!-- Brand Header -->
+      <div class="sidebar-brand" id="brandLogo">
+        <div class="logo-mark">✈️</div>
+        <div>
+          <div class="brand-name">CRYPTO<span class="accent-aqua">AIR</span></div>
+          <div class="brand-tag">Smart Airport Portal</div>
+        </div>
+      </div>
+
+      <!-- User Profile Card + Notification Bell -->
+      <div class="sidebar-user-box">
+        <!-- Guest State -->
+        <div id="guestActions" class="sidebar-guest-btns">
+          <button id="btnNavSignIn" class="btn btn-aqua btn-sm" style="flex:1" type="button">Sign In</button>
+          <button id="btnNavSignUp" class="btn btn-coral btn-sm" style="flex:1" type="button">Sign Up</button>
+        </div>
+
+        <!-- Logged-In State -->
+        <div id="userActions" class="sidebar-logged-in hidden">
+          <div class="sidebar-user-top">
+            <div style="min-width:0">
+              <span id="currentUserRolePill" class="pill pill-aqua">PASSENGER</span>
+              <div id="currentUserName" class="sidebar-username">—</div>
+            </div>
+
+            <!-- NOTIFICATION BELL (ADMIN & OFFICER ONLY) -->
+            <div id="notifWrapper" class="notif-wrapper hidden">
+              <button id="btnNotifBell" class="notif-btn" type="button" title="Security Alerts">
+                🔔
+                <span id="notifBadge" class="notif-badge hidden">0</span>
+              </button>
+              <div id="notifDropdown" class="notif-dropdown hidden">
+                <div class="notif-header">
+                  <strong>🚨 Security Alerts</strong>
+                  <button id="btnClearAlerts" class="btn btn-ghost btn-sm" type="button">Clear All</button>
+                </div>
+                <div id="notifList" class="notif-list">
+                  <div class="notif-empty">No security alerts.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btnSignOut" class="btn btn-ghost btn-sm btn-full" style="margin-top:0.55rem" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">NAVIGATION</div>
+
+      <!-- DYNAMIC ROLE-AWARE LEFT SIDEBAR MENU (WITH EXPANDABLE GOV 6 PAGES & ZKP 5 PAGES) -->
+      <nav id="sidebarNav" class="sidebar-nav"></nav>
+
+      <!-- Live Service Status Footer in Left Sidebar -->
+      <div id="sidebarServiceFooter" class="sidebar-footer hidden">
+        <div class="gov-online-dot">● Cryptographic Engine Online</div>
+        <div class="mono-muted" id="sidebarFooterMeta">Key ID: —</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA -->
+    <div class="app-main">
+
+      <!-- =========================================================
+           VIEW 1 (MEMBER 4): FLIGHT PORTAL & BOOKINGS
+           ========================================================= -->
+      <main id="viewFlights" class="main-content">
+        <section class="flight-hero">
+          <div class="hero-pill">SMART AIRPORT TRAVEL • FAST-TRACK BOARDING</div>
+          <h1>Fly with a passport nobody can fake.</h1>
+          <p>Book your flight below, then breeze through our automated airport e-Gate in seconds.</p>
+
+          <form id="flightSearchForm" class="search-bar">
+            <div class="form-group">
+              <label for="searchFrom">From</label>
+              <select id="searchFrom"></select>
+            </div>
+            <div class="form-group">
+              <label for="searchTo">To</label>
+              <select id="searchTo"></select>
+            </div>
+            <div class="form-group">
+              <label for="searchDate">Departure Date</label>
+              <input id="searchDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label for="searchPax">Passengers</label>
+              <select id="searchPax">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-coral btn-lg">Search Flights</button>
+          </form>
+        </section>
+
+        <div id="flightResultsSection" class="card hidden">
+          <div class="card-title-row">
+            <h2 id="flightResultsTitle">Available Flights</h2>
+            <span class="pill pill-aqua">Instant Confirmation</span>
+          </div>
+          <div id="flightResultsList" class="flight-list"></div>
+        </div>
+
+        <div id="bookingConfirmCard" class="card hidden">
+          <div class="card-title-row">
+            <h2>✅ You're Booked — Digital Boarding Pass</h2>
+            <button id="btnGoToGateFromBooking" class="btn btn-aqua btn-sm" type="button">Proceed to Airport e-Gate →</button>
+          </div>
+          <div id="boardingPassBox" class="pass-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2>Popular Destinations from Cairo</h2>
+          </div>
+          <div class="dest-grid" id="destGrid"></div>
+        </div>
+
+        <div id="myTripsSection" class="card hidden">
+          <div class="card-title-row">
+            <div>
+              <h2>🧳 My Trips &amp; Bookings</h2>
+              <p class="muted-text">Your booked flights are linked directly to your e-Gate check-in.</p>
+            </div>
+          </div>
+          <div id="myTripsList" class="flight-list"></div>
+        </div>
+      </main>
+
+      <!-- =========================================================
+           VIEW 2 (MEMBER 1): GOVERNMENT AUTHORITY (5 PAGES)
+           Controlled directly from the Left Sidebar!
+           ========================================================= -->
+      <main id="viewGov" class="main-content hidden">
+        <section id="govDashboard" class="gov-subpage">
+          <div class="passenger-hero">
+            <div class="hero-pill">GOVERNMENT PORTAL • DASHBOARD (1/5)</div>
+            <h1>Passport issuance</h1>
+            <p>Issue, verify and manage digital passports.</p>
+          </div>
+
+          <div class="gov-metrics-grid gov-metrics-3">
+            <div class="card"><span class="b-label">PASSPORTS ISSUED</span><strong class="gov-metric-val" id="mGovTotal">0</strong></div>
+            <div class="card"><span class="b-label">ACTIVE</span><strong class="gov-metric-val accent-aqua" id="mGovActive">0</strong></div>
+            <div class="card"><span class="b-label">REVOKED</span><strong class="gov-metric-val" style="color:var(--coral)" id="mGovRevoked">0</strong></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3>Recent activity</h3>
+              <div style="display:flex;gap:0.5rem">
+                <button class="btn btn-coral btn-sm" onclick="switchGovSubPage('govIssue')" type="button">+ Issue Passport</button>
+                <button class="btn btn-outline-aqua btn-sm" onclick="switchGovSubPage('govRegistry')" type="button">Open Registry →</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Action</th>
+                    <th>Passport no.</th>
+                    <th>Holder</th>
+                  </tr>
+                </thead>
+                <tbody id="govRecentBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="govIssue" class="gov-subpage hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="hero-pill">GOVERNMENT PORTAL • ISSUE PASSPORT (2/5)</div>
+                <h3>Issue a new passport</h3>
+                <p class="muted-text">Enter the holder's details. The passport is signed automatically with RSA-PSS-SHA256 when issued.</p>
+              </div>
+            </div>
+
+            <form id="govIssueForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="govFullName">Full name</label>
+                  <input id="govFullName" type="text" placeholder="e.g. Alex Morgan" required />
+                </div>
+                <div class="form-group">
+                  <label for="govIssuerId">Issuer ID</label>
+                  <input id="govIssuerId" type="text" value="GOV-DEMO-001" required />
+                </div>
+                <div class="form-group">
+                  <label for="govNationality">Nationality</label>
+                  <input id="govNationality" type="text" placeholder="e.g. Egyptian" required />
+                </div>
+                <div class="form-group">
+                  <label for="govIssueDate">Issue date</label>
+                  <input id="govIssueDate" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label for="govPassportNum">Passport number</label>
+                  <input id="govPassportNum" type="text" placeholder="PP-1234567" required />
+                </div>
+                <div class="form-group">
+                  <label for="govExpiryDate">Expiry date</label>
+                  <input id="govExpiryDate" type="date" required />
+                </div>
+                <div class="form-group">
+                  <label for="govDob">Date of birth</label>
+                  <input id="govDob" type="date" value="2000-01-01" required />
+                </div>
+                <div class="form-group">
+                  <label for="govUserEmail">Citizen account email (Optional — links to Passenger)</label>
+                  <input id="govUserEmail" type="email" placeholder="e.g. salma@mail.com" />
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0.9rem">
+                <label for="govHolderKey">Citizen public key</label>
+                <input id="govHolderKey" type="text" placeholder="Paste the citizen's public key (or use synced/temporary key)" />
+                <label style="display:inline-flex;align-items:center;gap:0.45rem;margin-top:0.35rem;cursor:pointer;font-size:0.82rem;color:var(--muted)">
+                  <input id="govTempKeyCheck" type="checkbox" checked />
+                  Use synced citizen key / fallback temporary key if blank
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-coral btn-lg btn-full">Issue passport</button>
+            </form>
+          </div>
+
+          <div id="govIssuedResultCard" class="card hidden">
+            <div class="card-title-row">
+              <h3>✅ Passport issued and signed.</h3>
+              <button id="btnDownloadIssuedPassport" class="btn btn-aqua btn-sm" type="button">⬇️ Download passport file</button>
+            </div>
+            <div id="govIssuedSummary" class="pass-grid"></div>
+          </div>
+        </section>
+
+        <section id="govRegistry" class="gov-subpage hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="hero-pill">GOVERNMENT PORTAL • REGISTRY (3/5)</div>
+                <h3>Passport registry</h3>
+                <p class="muted-text">Search the registry, then select a passport to manage it.</p>
+              </div>
+              <input id="govRegistrySearch" type="text" placeholder="Search by name or passport number" class="gov-search" />
+            </div>
+
+            <div class="table-wrap">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Passport no.</th>
+                    <th>Holder</th>
+                    <th>Nationality</th>
+                    <th>Issued</th>
+                    <th>Expires</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="govRegistryBody"></tbody>
+              </table>
+            </div>
+            <p class="muted-text" id="govRegistryHint" style="margin-top:0.7rem">Click a passport in the table to view its details, download it or revoke it.</p>
+
+            <div id="govManagePanel" class="gov-manage-panel hidden">
+              <h4 class="gov-manage-title">Selected passport</h4>
+              <div id="govManageCard" class="pass-grid" style="margin-bottom:1rem"></div>
+              <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+                <button id="btnManageDownloadPassport" class="btn btn-aqua btn-sm" type="button">⬇️ Download passport file</button>
+                <div id="govRevokeControls" style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap">
+                  <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--muted);cursor:pointer">
+                    <input id="govConfirmRevoke" type="checkbox" />
+                    I confirm I want to revoke this passport
+                  </label>
+                  <button id="btnGovRevoke" class="btn btn-coral btn-sm" type="button" disabled>Revoke passport</button>
+                </div>
+                <span id="govRevokedNote" class="muted-text hidden"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="govVerify" class="gov-subpage hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="hero-pill">GOVERNMENT PORTAL • VERIFY PASSPORT (4/5)</div>
+                <h3>Verify a passport</h3>
+                <p class="muted-text">Upload a passport file to check that it is genuine, unchanged, valid and not revoked.</p>
+              </div>
+              <label class="upload-pill">
+                📂 Upload Passport File
+                <input id="govVerifyFileInput" type="file" accept=".html,.passport,.json" hidden />
+              </label>
+            </div>
+
+            <textarea id="govVerifyTextarea" class="code-textarea code-textarea-sm" rows="3" placeholder="Upload a passport file above, or paste its contents here"></textarea>
+            <div style="margin-top:0.8rem">
+              <button id="btnGovVerify" class="btn btn-aqua" type="button">Verify Passport</button>
+            </div>
+          </div>
+
+          <div id="govVerifyOutput" class="hidden">
+            <div id="govVerifyVerdict" class="gate-result-banner"></div>
+            <div id="govVerifyChecklist" class="inspector-checks"></div>
+          </div>
+        </section>
+
+        <section id="govKeys" class="gov-subpage hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="hero-pill">GOVERNMENT PORTAL • SIGNING KEYS (5/5)</div>
+                <h3>Signing keys</h3>
+                <p class="muted-text">Only the active key can sign new passports. Open the list to see retired keys, which stay on record so the passports they signed still verify.</p>
+              </div>
+            </div>
+            <details id="govKeyDropdown" class="key-dropdown">
+              <summary id="govKeyDropdownSummary"></summary>
+              <div id="govKeyDropdownList" class="key-dropdown-list"></div>
+            </details>
+
+            <div style="margin-top:1.1rem;display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap">
+              <div class="form-group" style="min-width:260px">
+                <label for="govDownloadKeySelect">Verification key</label>
+                <select id="govDownloadKeySelect" class="gov-select"></select>
+              </div>
+              <button id="btnDownloadPemKey" class="btn btn-aqua btn-sm" type="button">⬇️ Download verification key (.pem)</button>
+            </div>
+          </div>
+
+          <div class="card card-attack">
+            <div class="card-title-row">
+              <div>
+                <h3>🔄 Rotate signing key</h3>
+                <p class="muted-text">A new key will sign all passports issued from now on. The current key is retired, and passports it already signed remain valid.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.84rem;cursor:pointer">
+                <input id="govConfirmRotate" type="checkbox" />
+                I want to rotate the signing key
+              </label>
+              <button id="btnGovRotateKey" class="btn btn-coral btn-sm" type="button" disabled>Rotate key</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- =========================================================
+           VIEW 3 (MEMBER 2): AUTHENTICATION SYSTEM (SINGLE PAGE)
+           Controlled directly from the Left Sidebar!
+           ========================================================= -->
+      <main id="viewCitizen" class="main-content hidden">
+        <div class="cp-single-wrap">
+          <section class="cp-intro">
+            <p class="cp-tag">DIGITAL IDENTITY SYSTEM</p>
+            <h1>Your digital identity.</h1>
+            <p>Prove your identity. Protect your secrets.</p>
+          </section>
+
+          <section class="cp-panel">
+            <h2>Identity Credentials</h2>
+            <p class="cp-subtitle">Schnorr Zero-Knowledge Protocol</p>
+
+            <label for="citizenNameInput" class="cp-field-label">Citizen Name</label>
+            <input id="citizenNameInput" type="text" class="cp-name-input" placeholder="Enter your full name" />
+
+            <button id="btnCitizenGenKeys" class="cp-btn-cyan" type="button">Generate Identity Keys</button>
+
+            <div class="cp-two-col">
+              <div class="cp-subbox">
+                <span class="cp-sublabel">PUBLIC KEY</span>
+                <div id="citizenPubKeyDisplay" class="cp-val-cyan">--</div>
+                <button type="button" class="cp-btn-view" data-cp-target="publicKey">View Full Value</button>
+              </div>
+              <div class="cp-subbox">
+                <span class="cp-sublabel">PRIVATE KEY</span>
+                <div class="cp-val-dots">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</div>
+                <div class="cp-conf-note">Confidential</div>
+              </div>
+            </div>
+
+            <p class="cp-privacy-note">Your private key is not transmitted to the browser.</p>
+            <p class="cp-group-note">2048-bit cryptographic group</p>
+          </section>
+
+          <section class="cp-panel">
+            <h2>Authentication Protocol</h2>
+
+            <div class="cp-three-col">
+              <div class="cp-subbox">
+                <span class="cp-step">01</span>
+                <span class="cp-sublabel">Commitment</span>
+                <div id="citizenCommitmentDisplay" class="cp-val-cyan">--</div>
+                <button type="button" class="cp-btn-view" data-cp-target="commitment">View Full Value</button>
+              </div>
+              <div class="cp-subbox">
+                <span class="cp-step">02</span>
+                <span class="cp-sublabel">Challenge</span>
+                <div id="citizenChallengeDisplay" class="cp-val-cyan">--</div>
+                <button type="button" class="cp-btn-view" data-cp-target="challenge">View Full Value</button>
+              </div>
+              <div class="cp-subbox">
+                <span class="cp-step">03</span>
+                <span class="cp-sublabel">Response</span>
+                <div id="citizenResponseDisplay" class="cp-val-cyan">--</div>
+                <button type="button" class="cp-btn-view" data-cp-target="response">View Full Value</button>
+              </div>
+            </div>
+
+            <button id="btnCitizenAuth" class="cp-btn-cyan" type="button">Authenticate Identity</button>
+            <button id="btnCitizenImpostor" class="cp-btn-impostor" type="button">Simulate Unauthorized Access</button>
+          </section>
+
+          <section id="citizenStatusBanner" class="cp-status-panel">
+            <span class="cp-sublabel">AUTHENTICATION STATUS</span>
+            <div id="citizenAuthTitle" class="cp-status-heading">Awaiting Authentication</div>
+            <p id="citizenAuthSub" class="cp-status-sub">Generate your identity keys to begin.</p>
+          </section>
+
+          <section class="cp-panel">
+            <h2>Live Protocol Log</h2>
+            <div id="citizenProtocolLog" class="cp-log-terminal">
+              <div class="log-dim">[SYSTEM] Citizen portal initialized.</div>
+            </div>
+          </section>
+
+          <footer class="cp-single-footer">CryptoPassport | Cryptography Project</footer>
+        </div>
+
+        <dialog id="citizenValueDialog" class="cp-dialog">
+          <div class="cp-dialog-head">
+            <h3 id="citizenDialogTitle">Full Value</h3>
+            <button id="btnCloseCitizenDialog" type="button" class="cp-dialog-close">&times;</button>
+          </div>
+          <p id="citizenDialogDigits" class="cp-dialog-meta"></p>
+          <pre id="citizenDialogBody" class="cp-dialog-pre"></pre>
+          <button id="btnCopyCitizenDialog" type="button" class="cp-btn-cyan">Copy Full Value</button>
+        </dialog>
+      </main>
+
+      <!-- =========================================================
+           VIEW 4 (MEMBER 3): PASSENGER AIRPORT e-GATE
+           ========================================================= -->
+      <main id="viewGate" class="main-content hidden">
+        <section class="passenger-hero">
+          <div class="hero-pill">AUTOMATED BORDER CONTROL • FAST-TRACK e-GATE</div>
+          <h1>Airport Automated e-Gate Check-In</h1>
+          <p>Enter your passport details below for fast, automated airport border clearance.</p>
+        </section>
+
+        <div class="passenger-grid">
+          <div class="card form-card">
+            <div class="card-title-row">
+              <div>
+                <h2>Digital Passport Check-In</h2>
+                <p class="muted-text">Fill in your passport details or auto-fill from your logged-in profile.</p>
+              </div>
+              <div style="display:flex;gap:0.4rem">
+                <button type="button" id="btnAutoFillGate" class="btn btn-outline-aqua btn-sm">Auto-Fill My Data</button>
+                <button type="button" id="btnClearForm" class="btn btn-ghost btn-sm">Clear</button>
+              </div>
+            </div>
+
+            <form id="passportForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="inputFullName">Full Name</label>
+                  <input id="inputFullName" type="text" placeholder="e.g., Salma Adel" autocomplete="off" />
+                  <span class="field-error" id="errFullName"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inputNationality">Nationality</label>
+                  <input id="inputNationality" type="text" placeholder="e.g., Egyptian" autocomplete="off" />
+                  <span class="field-error" id="errNationality"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inputPassportNum">Passport Number</label>
+                  <input id="inputPassportNum" type="text" placeholder="e.g., C5520194" autocomplete="off" />
+                  <span class="field-error" id="errPassportNum"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inputExpiry">Expiry Date</label>
+                  <input id="inputExpiry" type="date" />
+                  <span class="field-error" id="errExpiry"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inputFlight">Flight Number</label>
+                  <input id="inputFlight" type="text" placeholder="e.g., LH 581" autocomplete="off" />
+                  <span class="field-error" id="errFlight"></span>
+                </div>
+                <div class="form-group">
+                  <label for="inputDestination">Destination</label>
+                  <input id="inputDestination" type="text" placeholder="e.g., Frankfurt (FRA)" autocomplete="off" />
+                  <span class="field-error" id="errDestination"></span>
+                </div>
+              </div>
+
+              <button type="submit" id="btnScanPassport" class="btn btn-aqua btn-lg btn-full">
+                🛂 Scan Passport &amp; Pass Through e-Gate
+              </button>
+            </form>
+          </div>
+
+          <div class="card gate-card">
+            <div class="gate-header">
+              <span class="gate-label">ELECTRONIC GATE STATUS</span>
+              <span id="gateLamp" class="gate-lamp lamp-idle">STANDBY</span>
+            </div>
+
+            <div id="gateIdleState" class="gate-placeholder">
+              <div class="scanner-icon">🛂</div>
+              <h3>Ready for Next Passenger</h3>
+              <p>Enter your passport details on the left and press Scan to verify your travel document and open the gate.</p>
+            </div>
+
+            <div id="gateLoadingState" class="gate-placeholder hidden">
+              <div class="spinner"></div>
+              <h3>Authenticating Passport &amp; Terminal...</h3>
+              <p id="loadingStepText">Verifying passport authenticity...</p>
+            </div>
+
+            <div id="gateResultState" class="hidden">
+              <div id="gateResultBanner" class="gate-result-banner"></div>
+              <div id="gateRejectedCard" class="boarding-card hidden" style="text-align:center;padding:1.5rem 1rem">
+                <div style="font-size:2.2rem;margin-bottom:0.4rem">🚫</div>
+                <h3 style="color:var(--coral);margin-bottom:0.3rem">Access Denied</h3>
+                <p class="muted-text">Your request could not be approved. Please proceed to the nearest airport officer desk.</p>
+              </div>
+              <div id="gateInlineTicketHint" class="boarding-card hidden" style="text-align:center;padding:1.25rem 1rem">
+                <p style="margin-bottom:0.75rem;color:var(--aqua);font-weight:700">✅ Boarding Pass Approved &amp; Issued</p>
+                <button id="btnOpenTicketView" class="btn btn-aqua btn-sm" type="button">🎫 View Boarding Pass Ticket</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- =========================================================
+           DEDICATED BOARDING PASS TICKET VIEW (#viewGateTicket)
+           ========================================================= -->
+      <main id="viewGateTicket" class="main-content hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.8rem;flex-wrap:wrap">
+          <button id="btnBackToGateForm" class="btn btn-ghost btn-sm" type="button">← Back to Passport Check-In</button>
+          <span class="pill pill-aqua" id="ticketElgamalPill">Digital Signature: VERIFIED</span>
+        </div>
+
+        <div class="card" style="max-width:760px;margin:0 auto;width:100%">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px dashed var(--border);margin-bottom:1.15rem;flex-wrap:wrap;gap:0.6rem">
+            <div>
+              <div class="hero-pill" style="margin-bottom:0.35rem">CRYPTOAIR • DIGITAL BOARDING PASS</div>
+              <h1 style="font-size:1.5rem" id="ticketPassengerName">—</h1>
+            </div>
+            <div style="text-align:right">
+              <span class="b-label">STATUS</span>
+              <span class="pill pill-aqua" id="ticketStatusBadge">APPROVED</span>
+            </div>
+          </div>
+
+          <div class="boarding-top" style="grid-template-columns:repeat(2,1fr);gap:1rem">
+            <div><span class="b-label">PASSENGER NAME</span><strong id="tFieldName">—</strong></div>
+            <div><span class="b-label">PASSPORT REFERENCE</span><strong id="tFieldPassport">—</strong></div>
+            <div><span class="b-label">FLIGHT NUMBER</span><strong id="tFieldFlight">—</strong></div>
+            <div><span class="b-label">ORIGIN → DESTINATION</span><strong id="tFieldRoute">—</strong></div>
+            <div><span class="b-label">DEPARTURE DATE</span><strong id="tFieldDate">—</strong></div>
+            <div><span class="b-label">BOOKING REFERENCE</span><strong id="tFieldBooking">—</strong></div>
+            <div><span class="b-label">BOARDING PASS ID</span><strong id="tFieldBpId">—</strong></div>
+            <div><span class="b-label">DIGITAL SIGNATURE</span><strong class="accent-aqua" id="tFieldSig">VERIFIED</strong></div>
+          </div>
+
+          <div class="boarding-divider"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:1rem">
+              <div id="tQrCodeBox" style="background:#FFFFFF;padding:10px;border-radius:12px;display:inline-flex"></div>
+              <div>
+                <strong style="display:block;font-size:0.95rem">Boarding Pass QR Code</strong>
+                <span class="muted-text" id="tQrCaption">Scan at boarding gate</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap"><button id="btnDownloadTicketDoc" class="btn btn-aqua" type="button">📄 Download Ticket (Word)</button></div>
+          </div>
+        </div>
+      </main>
+
+            <!-- =========================================================
+           NEW VIEW: USER JOURNEY & CRYPTOGRAPHIC STEPS (#viewSteps)
+           ========================================================= -->
+      <main id="viewSteps" class="main-content hidden">
+        <section class="passenger-hero">
+          <div class="hero-pill">STEPS • RSA • SCHNORR ZKP • ELGAMAL</div>
+          <h1>Steps</h1>
+          <p>Pick a person from the database to see every cryptographic step with its numbers (the result comes from that person's real data): Government (RSA), Airport (RSA check), Zero-Knowledge Proof, Airport (ElGamal signing) and Airline (ElGamal check). Educational small numbers only &mdash; not production cryptography.</p>
+        </section>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3>Choose a person</h3>
+              <p class="muted-text">People stored in the database that hold a passport.</p>
+            </div>
+          </div>
+          <div id="stepsPeople" class="steps-people"></div>
+        </div>
+
+        <div id="stepsReport" class="steps-report"></div>
+      </main>
+
+      <!-- =========================================================
+           VIEW 5 (MEMBER 3): ADMIN & CRYPTO INSPECTOR
+           ========================================================= -->
+      <main id="viewAdmin" class="main-content hidden">
+        <section class="admin-topbar">
+          <div>
+            <div class="hero-pill pill-coral-soft">SECURITY OFFICER CONSOLE</div>
+            <h1>Cryptographic Inspector &amp; Audit Log</h1>
+            <p class="muted-text">Inspect passenger verifications and click the notification bell in the left bar for live security threat analysis.</p>
+          </div>
+          <div class="admin-controls-inline">
+            <div class="inline-field">
+              <label for="adminTerminalInput">Terminal ID</label>
+              <input id="adminTerminalInput" type="text" value="CAI-INTL-GATE-07" />
+            </div>
+            <button id="btnAdminRegenKeys" class="btn btn-aqua" type="button">🔑 Regenerate ElGamal Keys</button>
+          </div>
+        </section>
+
+        <div class="admin-grid-2">
+          <div class="card">
+            <div class="card-title-row">
+              <h3>🔑 Trusted Airport ElGamal Public Key</h3>
+              <span class="pill pill-aqua">Pre-Trusted by Citizens</span>
+            </div>
+            <p class="muted-text">The airport signs every fresh challenge with private key <code>a</code>. Citizens verify using <code>(P, G, Y)</code>.</p>
+            <div class="code-box" id="adminKeyBox"></div>
+            <div class="equation-row">
+              <span><strong>Sign:</strong> R = G<sup>k</sup> mod P, &nbsp; S = k<sup>-1</sup>(H(m) - aR) mod (P-1)</span>
+              <span><strong>Verify:</strong> G<sup>H(m)</sup> ≡ Y<sup>R</sup> · R<sup>S</sup> (mod P)</span>
+            </div>
+          </div>
+
+          <div class="card card-explain">
+            <div class="card-title-row">
+              <h3>📘 How the Authentication Works</h3>
+              <span class="pill pill-aqua">4-Step Protocol</span>
+            </div>
+            <div class="explain-steps">
+              <div class="explain-item">
+                <div class="exp-num">1</div>
+                <div>
+                  <strong>Passport Inspection (RSA-PSS &amp; Expiry)</strong>
+                  <p>Verifies Member 1's Government RSA-PSS signature and checks the passport expiry date.</p>
+                </div>
+              </div>
+              <div class="explain-item">
+                <div class="exp-num">2</div>
+                <div>
+                  <strong>Airport Authentication (ElGamal Digital Signature)</strong>
+                  <p>Generates a fresh challenge <code>c</code> and single-use <code>session_id</code>, signing them into <code>(R, S)</code>.</p>
+                </div>
+              </div>
+              <div class="explain-item">
+                <div class="exp-num">3</div>
+                <div>
+                  <strong>Holder Proof (Schnorr Zero-Knowledge Proof)</strong>
+                  <p>Citizen verifies the airport signature and sends <code>s = (r + c·x) mod q</code> without revealing secret <code>x</code>.</p>
+                </div>
+              </div>
+              <div class="explain-item">
+                <div class="exp-num">4</div>
+                <div>
+                  <strong>Single-Use Session Consumption &amp; Decision</strong>
+                  <p>Checks <code>g<sup>s</sup> ≡ t · y<sup>c</sup> (mod p)</code> and marks the session <code>CONSUMED</code> to block replays.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3>🔬 Live Transaction Cryptographic Details</h3>
+              <p class="muted-text" id="inspectorSubtitle">Click any passenger row in the Audit Log below to inspect their verification.</p>
+            </div>
+            <span id="inspectorVerdictPill" class="pill pill-muted">NO DATA</span>
+          </div>
+          <div id="inspectorEmpty" class="empty-box">
+            Click on any passenger in the <strong>Gate Verification Audit Log</strong> below to view whether they were accepted or rejected and why.
+          </div>
+          <div id="inspectorBody" class="hidden">
+            <div id="inspectorReasonBox" class="reason-box"></div>
+            <div class="inspector-meta" id="inspectorMeta"></div>
+            <div class="inspector-checks" id="inspectorChecks"></div>
+            <div class="code-box" id="inspectorMathBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3>📜 Gate Verification Audit Log (SQLite)</h3>
+              <p class="muted-text">Click any row to inspect full cryptographic details and the exact acceptance/rejection reason.</p>
+            </div>
+            <button id="btnClearAudit" class="btn btn-ghost btn-sm" type="button">Clear Log</button>
+          </div>
+          <div class="table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Passenger</th>
+                  <th>Passport #</th>
+                  <th>Decision</th>
+                  <th>Why Accepted / Rejected</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminAuditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+    </div><!-- /.app-main -->
+  </div><!-- /.app-shell -->
+
+  <!-- =========================================================
+       ATTACK DETAILS MODAL (NOTIFICATION BELL -> DETAILS)
+       ========================================================= -->
+  <div id="alertModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modalSeverityPill" class="pill pill-coral">CRITICAL</span>
+          <h3 id="modalTitle">Security Threat Analysis</h3>
+        </div>
+        <button id="btnCloseModal" class="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <div><span class="b-label">TARGET</span><strong id="modalTarget">—</strong></div>
+          <div><span class="b-label">TIME</span><strong id="modalTime">—</strong></div>
+        </div>
+        <div class="modal-section">
+          <span class="b-label">WHAT HAPPENED</span>
+          <p id="modalMessage">—</p>
+        </div>
+        <div class="modal-section modal-why">
+          <span class="b-label">WHY WE SUSPECT THIS IS AN ATTACK</span>
+          <p id="modalWhyAttack">—</p>
+        </div>
+        <div class="modal-section">
+          <span class="b-label">AUTOMATIC ACTION TAKEN</span>
+          <p id="modalActionTaken">—</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnModalOk" class="btn btn-aqua btn-sm" type="button">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
